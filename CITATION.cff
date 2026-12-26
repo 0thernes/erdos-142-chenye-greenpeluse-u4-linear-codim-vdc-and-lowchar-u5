@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you cite this formalization suite or preprint, please use the metadata below."
+type: software
+title: "Wave-9 Sovereign Frontier Suite for Erdős Problem #142: Order-4 Linear Tensor Rank, Exact Van der Corput Square Plateaus, Low-Characteristic U^4/U^5(F_2^n) Torsion Ceilings, Higher-Energy Linear Codimension, and Spectral D-Flow Duality"
+version: "1.0.0"
+date-released: "2026-12-26"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos-142-chenye-greenpeluse-u4-linear-codim-vdc-and-lowchar-u5"
+url: "https://github.com/0thernes/erdos-142-chenye-greenpeluse-u4-linear-codim-vdc-and-lowchar-u5"
+license: "Apache-2.0"
+keywords:
+  - "Erdos Problem 142"
+  - "Lean 4"
+  - "Gowers norms"
+  - "partition rank"
+  - "analytic rank"
+  - "van der Corput property"
+  - "Paley strongly regular graph"
+  - "higher additive energy"
+  - "Collatz-Wielandt"

@@ -1,0 +1,555 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\prk}{\operatorname{prk}}
+\newcommand{\srank}{\operatorname{srank}}
+\newcommand{\arank}{\operatorname{arank}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\gvdc}{\gamma_{\mathrm{vdC}}}
+
+\title[Wave-9 Sovereign Frontier Suite for Erd\H{o}s Problem \#142]{%
+Order-4 Linear Tensor Rank, Exact Van der Corput Square Plateaus,\\
+Low-Characteristic \texorpdfstring{$U^4/U^5(\F_2^n)$}{U4/U5(F2n)} Torsion Ceilings, Higher-Energy\\
+Linear Codimension, and Spectral D-Flow Duality:\\
+A Zero-Mathlib Lean 4.36.0 Verification Suite}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+
+\date{December 26, 2026}
+
+\subjclass[2020]{Primary 11B30, 11B25, 05D10; Secondary 15A69, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Gowers uniformity norms, partition rank, analytic rank,
+van der Corput property for squares, Paley strongly regular graphs, higher additive energy,
+Collatz--Wielandt bounds, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+We present the Wave-9 Sovereign Zero-Mathlib Lean~4.36.0 Frontier Suite, uniting five
+zero-overlap formalizations surrounding Erd\H{o}s Problem~\#142 and recent 2026 breakthroughs
+in additive combinatorics:
+(i)~all-prime finite-field tensor duality ($|U||U^\perp| = p^n$, zero-complex bias identity,
+all-order dense multilinear variety lower bounds, Lovett's slice-tower bound, exact order-4
+Kronecker separation $\prk(K_4^{(r)})=1$ vs.\ $\srank(K_4^{(r)})\ge r$, $\F_2^5$ diagonal bias
+$16807/32768 > 1/2$, and a conditional \texttt{REDUCTION\_ONLY} Chen--Ye order-4 linear
+reverse-rank closure);
+(ii)~integer Gowers $U^2/U^3/U^4$ autocorrelation sum-of-squares cascades, all-prime ($p\ge 5$)
+cubic polarization $Q(x)=6^{-1}T(x,x,x)$, a \texttt{REDUCTION\_ONLY} Green--Peluse $U^4$ inverse
+bridge, and unconditional characteristic-$2$ $U^4/U^5(\F_2^n)$ non-classical torsion laws
+including pure-kernel exhaustive $\Z[\sqrt{2}]$ correlation ceilings on $\F_2^3$ ($40+28\sqrt{2}$)
+and across all $32{,}768$ classical degree-$\le 3$ Boolean functions on $\F_2^4$
+($136+96\sqrt{2} < 144+96\sqrt{2}$) plus exponential linear-correlation decay $(7/8)^n$;
+(iii)~all-exponent finite-abelian-group higher additive energy duality, Leng--Mili\'{c}evi\'{c}
+tightly controlled energy core capture, odd-group 3-AP moment bounds, and linear-vs.-quadratic
+codimension dominance;
+(iv)~all-Paley-prime strongly regular graph identity $(2A_p+I)^2 = pI+(p-1)J$ yielding $|S|^2\le p$,
+the exact zero-gap van der Corput square plateau $\gvdc(1)=1/2$ and
+$\gvdc(2)=\gvdc(3)=\gvdc(4)=1/\sqrt{5}$ via global $\Z[\sqrt{5}]$ sum-of-squares factorization
+and single-point dual, all-Paley-prime dual lower bounds $\gvdc(p-1)\ge 1/\sqrt{p}$, the sharp
+break $\gvdc(5)\le 1/3 < 1/\sqrt{5}$, and the minimal Euler-brick 4-clique witness
+$\gvdc(697)\le 1/4$; and
+(v)~universal rational Collatz--Wielandt Perron envelopes, unconditional all-prime orbit
+direction-sparsity transfer, and constructive alteration retention gates.
+All 15 Palomar targets compile cleanly in Lean~4.36.0 (zero Mathlib, zero \texttt{sorry}, zero
+\texttt{native\_decide}, zero custom axioms), pass \texttt{leanchecker --fresh}, and are verified
+by an AST-audited zero-float Python oracle with tamper tests. Erd\H{o}s Problem~\#142 itself
+remains \emph{open} worldwide.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Verification Boundaries}
+
+Erd\H{o}s Problem~\#142 (carrying a \$10{,}000 prize) asks for an asymptotic formula for the largest
+size $r_k(N)$ of a subset of $\{1,\dots,N\}$ containing no $k$-term arithmetic progression ($k$-AP).
+While monumental progress has been made on $k=3$ (Kelley--Meka~\cite{KelleyMeka2023},
+Bloom--Sisask~\cite{BloomSisask2023}) and $k \ge 5$ (Leng--Sah--Sawhney~\cite{LengSahSawhney2024}),
+the full asymptotic determination of $r_k(N)$---and even the exact $k=4$ quasi-polynomial barrier---remains
+open. In late~2026, a cluster of major developments reshaped the algebraic and analytic infrastructure
+around higher-order Fourier analysis and polynomial S\'{a}rk\"{o}zy problems:
+\begin{itemize}[leftmargin=1.6em]
+  \item Chen and Ye~\cite{ChenYe2026} established a linear bound between partition rank and analytic
+  rank for order-$4$ tensors over finite fields;
+  \item Green and Peluse~\cite{GreenPeluse2026} proved polynomial bounds for the $U^4(\F_p^n)$
+  inverse theorem ($p \ge 5$);
+  \item Leng and Mili\'{c}evi\'{c}~\cite{LengMilicevic2026} improved the bilinear-variety /
+  Bogolyubov--Ruzsa codimension loss from quadratic $O(r^2)$ to linear $O(r)$ via tightly controlled
+  higher additive energy;
+  \item Fan and Lott~\cite{FanLott2026} proved the sharp optimal van der Corput property for
+  squares of order $\exp(-c\sqrt{\log N \log\log N})$, together with a matching lower bound
+  showing that van der Corput cosine polynomials alone cannot deliver power saving $N^{-\varepsilon}$
+  on squares;
+  \item Arisan~\cite{Arisan2026} investigated low-characteristic $U^5(\F_2^n)$ non-classical obstructions.
+\end{itemize}
+
+\subsection*{Scope, Novelty, and Integrity Boundaries}
+To maintain strict scientific defensibility and reproducibility:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.6em]
+  \item \textbf{Erd\H{o}s Problem~\#142 remains open.} Nothing in this paper claims a solution to
+  Erd\H{o}s Problem~\#142 or an unconditional resolution of the $k=4$ Kelley--Meka barrier.
+  \item \textbf{Strict separation of proof tiers.} Every theorem in the companion Lean~4.36.0
+  repository is classified as either:
+  \begin{itemize}[leftmargin=1.4em]
+    \item \emph{Unconditional Kernel-Checked Theorem:} proved from scratch in pure Lean~4.36.0
+    (zero Mathlib) using only standard axioms \texttt{[propext, Classical.choice, Quot.sound]}; or
+    \item \emph{Conditional Analytic Closure (\texttt{REDUCTION\_ONLY}):} an explicit algebraic
+    reduction from clearly typed analytic hypotheses (Chen--Ye, Green--Peluse, Leng--Mili\'{c}evi\'{c}),
+    paired with machine-checked non-vacuity and necessity controls.
+  \end{itemize}
+  \item \textbf{Zero peer-review fabrication \& transparent AI disclosure.} This monograph is an
+  independent preprint with formal machine-checked artifacts; it has not undergone journal peer
+  review. AI tooling was used to assist with Lean~4 formalization, symbolic algebra searches, and
+  manuscript drafting, with all mathematical proofs machine-checked by the Lean~4.36.0 kernel,
+  independently re-verified by \texttt{leanchecker --fresh}, and cross-checked by an AST-audited
+  zero-float Python oracle.
+\end{enumerate}
+
+\section{Summary of Formal Architecture and Palomar Contract}
+
+The repository \code{erdos-142-chenye-greenpeluse-u4-linear-codim-vdc-and-lowchar-u5} uses
+Lean~4.36.0 with \texttt{autoImplicit=false}, \texttt{warningAsError=true}, zero external
+dependencies (zero Mathlib), zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide},
+and zero \texttt{maxHeartbeats} overrides. Table~\ref{tab:architecture} maps all six library modules
+and the 15 Palomar targets in \texttt{Challenge.lean} and \texttt{Solution.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-Mathlib Lean~4.36.0 architecture and Palomar verification contract.}
+\label{tab:architecture}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module} & \textbf{Targets} & \textbf{Status / Verified Scope} \\
+\midrule
+\code{Core.lean} & Base & Exact finite sums, weighted H\"{o}lder, $\Z[\sqrt{D}]$, \code{FinAbGroup}, B\'{e}zout GCD \\
+\code{ChenYeOrder4LinearRank.lean} & 01--03 & Unconditional finite-field duality + \code{REDUCTION_ONLY} Chen--Ye closure \\
+\code{GreenPeluseU4AndLowCharU5.lean} & 04--06 & Unconditional $U^4$/cubic integration, $\F_2^n$ torsion + \code{REDUCTION_ONLY} $U^4$ \\
+\code{LengMilicevicLinearCodimAndBSG.lean} & 07--09 & Unconditional all-$m$ energy, popular core, odd 3-AP + \code{REDUCTION_ONLY} \\
+\code{FanLottVanDerCorputSquares.lean} & 10--12 & Unconditional Paley SRG, exact $\gvdc(1..4)$ plateau, $M=5,697$ cliques \\
+\code{DflowAndSpectralDualityCrowns.lean} & 13--15 & Unconditional Collatz--Wielandt, prime-orbit transfer, alteration gate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Pillar 1: Order-4 Tensor Rank and Zero-Complex Finite-Field Bias Duality}
+
+Let $p$ be a prime (\texttt{IsPrimeNat p}) and $V = \F_p^n$ (\texttt{Vec p n}), equipped with our
+constructive base-$p$ bijection $\F_p^n \simeq \mathrm{Fin}(p^n)$ and self-contained B\'{e}zout
+extended GCD inverses.
+
+\begin{theorem}[Subspace Dichotomy and Orthogonal Complement Identity; Target~01]
+\label{thm:perp}
+For every prime $p$, every dimension $n \ge 0$, every linear subspace $U \subseteq \F_p^n$, and
+every linear functional $\ell : \F_p^n \to \F_p$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item Either $\ell|_U \equiv 0$, or $p \cdot |U \cap \ker\ell| = |U|$.
+  \item Defining the pure-integer orthogonality kernel
+  $\delta_p(a) = p - 1$ if $a = 0$ and $-1$ otherwise, double-summing $\delta_p(\langle x,y\rangle)$
+  over $(x,y) \in U \times \F_p^n$ yields the exact orthogonal complement identity
+  \[
+    |U| \cdot |U^\perp| = p^n.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Zero-Complex Bias Identity, Dense Variety Density, and Slice Stability; Target~02]
+\label{thm:bias}
+Let $p$ be prime, $n \ge 0$, $d \ge 0$, and let $T : (\F_p^n)^{d+1} \to \F_p$ be linear in its last
+coordinate. Denote $Z(T) = \{x \in (\F_p^n)^{d+1} : T(x) = 0\}$ and let
+$\mathrm{zeroSliceCount}(T)$ count tuples $t \in (\F_p^n)^d$ whose last-coordinate slice
+$v \mapsto T(t, v)$ vanishes identically. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item \emph{Zero-Complex All-Order Bias Identity:}
+  \[
+    p \cdot |Z(T)| = (p^n)^{d+1} + (p - 1) p^n \cdot \mathrm{zeroSliceCount}(T).
+  \]
+  \item \emph{All-Order Dense Multilinear Variety Lower Bound:} For any $r$ forms
+  $F_1,\dots,F_r : (\F_p^n)^{d+1} \to \F_p$ linear in their last coordinate,
+  \[
+    p^r \cdot |\{x \in (\F_p^n)^{d+1} : F_1(x) = \cdots = F_r(x) = 0\}| \ge (p^n)^{d+1}.
+  \]
+  \item \emph{All-Order Lovett Slice-Tower Bound:} For any order-$(d+2)$ tensor
+  $T = \sum_{j=1}^r A_j(t)\,\ell_j(v)$ where each $A_j$ is linear in coordinate $d$,
+  \[
+    p^r \cdot \mathrm{zeroSliceCount}(T) \ge (p^n)^{d+1}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Order-4 Kronecker Separation and Diagonal Analytic-Rank Witness; Target~03]
+\label{thm:kronecker}
+For every prime $p$ and every $r \ge 0$, the order-$4$ Kronecker tensor
+$K_4^{(r)}(x,y,z,w) = \langle x,y\rangle \cdot \langle z,w\rangle$ on $(\F_p^r)^4$ satisfies
+$\prk(K_4^{(r)}) = 1$, while every slice-rank decomposition $(s_1, s_2, s_3, s_4)$ whose four
+coordinate-kernel intersections annihilate $K_4^{(r)}$ obeys
+\[
+  s_1 + s_2 + s_3 + s_4 \ge r.
+\]
+Moreover, over $\F_2^5$, the order-$4$ rank-$5$ diagonal tensor has exactly
+$(2^3 - 1)^5 = 7^5 = 16{,}807$ zero slices out of $(2^5)^3 = 32{,}768$, certifying
+$\mathrm{bias} = 16807/32768 > 1/2$ ($\arank < 1$ despite rank $5$).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Because $\F_p$ has no zero divisors, vanishing of $\langle x,y\rangle\langle z,w\rangle$ on
+$U_1 \times U_2 \times U_3 \times U_4$ implies either $U_2 \subseteq U_1^\perp$ or
+$U_4 \subseteq U_3^\perp$. Combining Theorem~\ref{thm:perp}(b) with $p^{s_i}|U_i| \ge p^r$ gives
+\[
+  p^{2r} \le p^{s_1+s_2}|U_1||U_2| \le p^{s_1+s_2+r}
+\]
+(or the symmetric inequality for $s_3, s_4$), whence $s_1+s_2+s_3+s_4 \ge r$.
+\end{proof}
+
+In addition, \code{ChenYeOrder4LinearRank.lean} formalizes the two-sided differential Schur
+complement rank-conservation law and the \code{REDUCTION_ONLY} linear inductive closure
+(\code{chenye_order4_linear_closure_reduction}) reflecting Chen--Ye~\cite{ChenYe2026},
+together with non-vacuity and superlinear-blowup necessity controls.
+
+\section{Pillar 2: Gowers \texorpdfstring{$U^4$}{U4} Integration and Low-Characteristic \texorpdfstring{$U^4/U^5(\F_2^n)$}{U4/U5(F2n)} Torsion}
+
+\subsection{Integer Gowers Cascade and All-Prime Cubic Integration}
+
+For any finite abelian group $(G, +)$ of order $N$ (\texttt{FinAbGroup N}) and any $f : G \to \Z$,
+define $(\Delta_h^\times f)(x) = f(x+h)f(x)$,
+\[
+  \|f\|_{U^2,\Z}^4 = \sum_{x,h_1,h_2\in G} f(x)f(x+h_1)f(x+h_2)f(x+h_1+h_2),
+\]
+and recursively $\|f\|_{U^3,\Z}^8 = \sum_{h\in G}\|\Delta_h^\times f\|_{U^2,\Z}^4$ and
+$\|f\|_{U^4,\Z}^{16} = \sum_{h\in G}\|\Delta_h^\times f\|_{U^3,\Z}^8$.
+
+\begin{theorem}[Autocorrelation Sum-of-Squares and Cubic Integration; Targets~04--05]
+\label{thm:u4int}
+\mbox{}
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item For every finite abelian group $G$ and every $f : G \to \Z$,
+  \[
+    \|f\|_{U^2,\Z}^4 = \sum_{h_1\in G} \biggl(\sum_{x\in G} f(x)f(x+h_1)\biggr)^2 \ge 0,
+  \]
+  whence $\|f\|_{U^3,\Z}^8 \ge 0$ and $\|f\|_{U^4,\Z}^{16} \ge 0$.
+  \item For every prime $p \ge 5$, every dimension $n$, and every symmetric trilinear form
+  $T : (\F_p^n)^3 \to \F_p$, the cubic polynomial $Q(x) = 6^{-1} T(x,x,x) \pmod p$ satisfies
+  \[
+    \Delta_{h_3}\Delta_{h_2}\Delta_{h_1} Q(x) = T(h_1,h_2,h_3)
+    \qquad \text{for all } x,h_1,h_2,h_3 \in \F_p^n.
+  \]
+\end{enumerate}
+\end{theorem}
+
+The full Green--Peluse~\cite{GreenPeluse2026} polynomial $U^4(\F_p^n)$ inverse chain is
+encapsulated as \code{REDUCTION_ONLY} (\code{green_peluse_u4_poly_inverse_reduction})
+with explicit non-vacuity and linear-rank necessity controls.
+
+\subsection{Unconditional Low-Characteristic \texorpdfstring{$U^4/U^5(\F_2^n)$}{U4/U5(F2n)} Torsion and Exact \texorpdfstring{$\Z[\sqrt{2}]$}{Z[sqrt(2)]} Ceilings}
+
+In characteristic $2$, the division by $6$ in Theorem~\ref{thm:u4int}(b) fails catastrophically,
+producing genuine non-classical phase obstructions (related to Tao--Ziegler~\cite{TaoZiegler2012}
+and the low-characteristic $U^5$ investigations of Arisan~\cite{Arisan2026}). We prove the
+following completely unconditional theorems in \code{GreenPeluseU4AndLowCharU5.lean}.
+
+\begin{theorem}[Exact Bit-Derivative Law, Non-Classical Hamming Tower, and Torsion Refutation; Target~06]
+\label{thm:f2torsion}
+Let $\Delta_h f(x) = f(x \oplus h) - f(x)$ denote the integer discrete derivative on $\F_2^n$,
+and let $P(x) = |x|_1 = \sum_{i=0}^{n-1} x_i \in \Z$ be the integer Hamming lift.
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item \emph{Universal Bit-Derivative Law:} For every $k \ge 1$, every $n \ge 1$, every coordinate
+  $i$, and all $x, h_1,\dots,h_k \in \F_2^n$,
+  \[
+    \Delta_{h_k}\cdots\Delta_{h_1}(x_i) = (-2)^{k-1}\!\left(\prod_{j=1}^k h_{j,i}\right)(1 - 2x_i).
+  \]
+  \item \emph{All-$s$ Non-Classical Phase Tower:} For every $s \ge 2$ and every $n \ge 1$,
+  $2^{s-1} \mid \Delta_{h_s}\cdots\Delta_{h_1} P(x)$ identically (so $e(|x|_1/2^{s-1})$ has exact
+  $U^s$ norm $1$), whereas along the repeated basis direction $e_0$,
+  \[
+    \Delta_{e_0}^{s-1} P(0) = (-2)^{s-2} \not\equiv 0 \pmod{2^{s-1}}.
+  \]
+  \item \emph{Repeated-Direction Refutation:} Every classical function $Q : \F_2^n \to \Z$ obeys
+  $\Delta_h^2 Q(x) = 2(Q(x) - Q(x\oplus h)) \equiv 0 \pmod 2$, yet $\Delta_{e_0}^2 P(0) = -2 \not\equiv 0 \pmod 8$
+  ($U^4$) and $\Delta_{e_0}^4 P(0) = -8 \not\equiv 0 \pmod{16}$ ($U^5$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Pure-Kernel Exhaustive {$\Z[\sqrt{2}]$} Correlation Ceilings and All-$n$ Decay; Target~06]
+\label{thm:qs2ceilings}
+Let $\omega = e^{2\pi i/8} = \frac{\sqrt{2}}{2}(1 + i)$. Working purely in the exact quadratic
+ring $\Z[\sqrt{2}]$ (\texttt{QS2}, zero floating point, zero \texttt{native\_decide}):
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item On $\F_2^3$, across all $2^7 = 128$ classical degree-$\le 2$ Boolean functions $Q$,
+  \[
+    2\left|\sum_{x \in \F_2^3} \omega^{|x|_1}(-1)^{Q(x)}\right|^2 \le 40 + 28\sqrt{2} < 128 = 2\cdot 8^2,
+  \]
+  attained with equality at $Q \equiv 0$ (correlation $|\E| \le 0.788581\dots < 1$).
+  \item On $\F_2^4$, the exact squared sum factors through the five Hamming-weight sums
+  $(s_0,s_1,s_2,s_3,s_4)$, with $\deg Q \le 3 \iff 4 \mid (s_0+s_1+s_2+s_3+s_4)$. Exhaustive
+  kernel verification over all $350$ parity-admissible profiles proves that across all
+  $2^{15} = 32{,}768$ classical degree-$\le 3$ Boolean functions $Q : \F_2^4 \to \{0,1\}$,
+  \[
+    2\left|\sum_{x \in \F_2^4} \omega^{|x|_1}(-1)^{Q(x)}\right|^2
+    \le 136 + 96\sqrt{2} < 144 + 96\sqrt{2} < 512 = 2\cdot 16^2,
+  \]
+  where $136 + 96\sqrt{2}$ is attained at $Q \equiv 0$ ($|\E| \le 0.728554\dots$) and the
+  unconstrained degree-$4$ maximum $144 + 96\sqrt{2}$ is attained strictly by the quartic monomial
+  $Q(x) = x_0 x_1 x_2 x_3$.
+  \item For every $n \ge 0$ and every linear character $\alpha \in \F_2^n$,
+  \[
+    8^n \left|\sum_{x \in \F_2^n} \omega^{|x|_1}(-1)^{\langle \alpha, x\rangle}\right|^2
+    \le 8^n (2 + \sqrt{2})^n \le 28^n,
+    \qquad\text{i.e.,}\qquad
+    \left|\E_{x\in\F_2^n} \omega^{|x|_1}(-1)^{\langle\alpha,x\rangle}\right|^2 \le \left(\frac{7}{8}\right)^n.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Pillar 3: Higher Additive Energy, Popular Cores, and Odd-Group 3-AP Moments}
+
+Motivated by Leng and Mili\'{c}evi\'{c}'s linear-codimension ($r^2 \to r$) advance via tightly
+controlled higher additive energy~\cite{LengMilicevic2026}, we prove all-exponent finite-abelian-group
+moment inequalities in \code{LengMilicevicLinearCodimAndBSG.lean}. For subsets $A, B \subseteq G$,
+set $r_{A,B}(s) = |\{(a,b) \in A \times B : a + b = s\}|$ and
+$E_m(A,B) = \sum_{s\in G} r_{A,B}(s)^m$.
+
+\begin{theorem}[Higher-Energy Duality, Popular Core Capture, and Odd-Group 3-AP Bound; Targets~07--09]
+\label{thm:energy}
+For every finite abelian group $G$, all subsets $A,B,A_0,A_1,A_2 \subseteq G$, every threshold
+$T \ge 0$, and every integer $m \ge 1$:
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item \emph{All-Exponent Sumset Duality:}
+  $(|A|\cdot|B|)^m \le |A + B|^{m-1} E_m(A,B)$.
+  \item \emph{Tightly Controlled Energy Core Capture:} Let
+  $P_T = \{s \in G : r_{A,B}(s) \ge T\}$ and
+  $E_m^{\mathrm{pop}}(T) = \sum_{s \in P_T} r_{A,B}(s)^m$. Then
+  $E_m(A,B) - E_m^{\mathrm{pop}}(T) \le T^{m-1}|A||B|$. Hence
+  $E_m(A,B) \ge 2 T^{m-1}|A||B|$ implies $E_m(A,B) \le 2 E_m^{\mathrm{pop}}(T)$,
+  while $T|P_T| \le |A||B|$ and $T^m|P_T| \le E_m(A,B)$.
+  \item \emph{Odd-Group 3-AP Moment Bound:} Whenever doubling $y \mapsto 2y$ is injective on $G$
+  (proved unconditionally for every odd cyclic group $\Z/N\Z$), the 3-AP count
+  $T_3(A_0,A_1,A_2) = |\{(x,y,z) \in A_0 \times A_1 \times A_2 : x + z = 2y\}|$ satisfies
+  \[
+    T_3(A_0,A_1,A_2)^m \le |A_1|^{m-1} E_m(A_0,A_2).
+  \]
+  \item \emph{Linear vs.\ Quadratic Codimension Dominance:} For every $C \ge 1$ and $r > C$,
+  $C r < r^2$ (paired with the \texttt{REDUCTION\_ONLY} linear-codimension closure).
+\end{enumerate}
+\end{theorem}
+
+\section{Pillar 4: Exact Van der Corput Square Plateaus and All-Prime Paley SRG Bounds}
+
+For an integer $M \ge 1$, the finite van der Corput square constant $\gvdc(M)$ is the infimum of
+$a_0$ over all real trigonometric polynomials $P(\theta) = a_0 + \sum_{m=1}^M c_m \cos(2\pi m^2 \theta)$
+satisfying $P(\theta) \ge 0$ for all $\theta \in \R$ and $P(0) = 1$. Fan and Lott~\cite{FanLott2026}
+determined the sharp asymptotic order of $\gvdc(M)$ up to constants in the exponent
+($\exp(-c\sqrt{\log M \log\log M})$), proving simultaneously that van der Corput polynomials
+cannot yield power saving on squares. Here we establish both an exact all-prime Paley spectral
+bound and the \emph{exact zero-gap determination} of $\gvdc(M)$ for $M \in \{1,2,3,4\}$ together with
+its sharp break at $M = 5$ and minimal 4-clique witness at $M = 697$.
+
+\begin{theorem}[All-Prime Paley SRG Identity and Sharp $|S|^2 \le p$ Bound; Target~10]
+\label{thm:paley}
+Let $p$ be any Paley prime with quadratic character $\chi : \F_p \to \{0,\pm 1\}$ satisfying
+$\chi(-1) = 1$ (every prime $p \equiv 1 \pmod 4$), and define the symmetric integer matrix
+$M_{x,y} = (2 A_p + I)_{x,y} = \chi(x - y) + 1$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item $M^2 = p I + (p - 1) J$, i.e., for all $x,y \in \F_p$,
+  $\sum_{z \in \F_p} M_{x,z} M_{z,y} = p\,\mathbf{1}_{x=y} + (p - 1)$.
+  \item For every subset $S \subseteq \Z/p\Z$ avoiding all nonzero quadratic-residue differences
+  ($\forall x \neq y \in S,\ M_{x,y} = 0$), projecting $\mathbf{1}_S$ orthogonally to $\mathbf{1}$
+  and applying integer Cauchy--Schwarz proves the sharp bound
+  \[
+    |S|^2 \le p \qquad \left(\text{equivalently } \frac{|S|}{p} \le \frac{1}{\sqrt{p}}\right),
+  \]
+  with zero loss, zero real analysis, and zero complex numbers.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Square Plateau $M \in \{1..4\}$ and Break at $M = 5$; Targets~11--12]
+\label{thm:plateau}
+\mbox{}
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item $\gvdc(1) = 1/2$, witnessed by $P_1(\theta) = \tfrac{1}{2}(1 + \cos 2\pi\theta)$ and the dual point $\theta = 1/2$.
+  \item \emph{Exact Plateau Closure $\gvdc(2) = \gvdc(3) = \gvdc(4) = 1/\sqrt{5}$:}
+  Define the degree-$4$ square cosine polynomial
+  \begin{align*}
+    P_2(\theta) &= \frac{\sqrt{5}}{5} + \frac{4(5-\sqrt{5})}{25}\cos(2\pi\theta)
+      + \frac{5-\sqrt{5}}{25}\cos(8\pi\theta) \\
+    &= \frac{1}{25}\bigl(5\sqrt{5} + 4(5-\sqrt{5})x + (5-\sqrt{5})(8x^4 - 8x^2 + 1)\bigr),
+  \end{align*}
+  where $x = \cos(2\pi\theta)$. Then $P_2(0) = 1$, and setting $A = 40 - 8\sqrt{5} > 0$,
+  $B = -16\sqrt{5}$, and $\Delta = 2560\sqrt{5} - 5120 > 0$, we have the \emph{exact global
+  sum-of-squares identity} over $\Z[\sqrt{5}]$ for every $x$:
+  \[
+    64 A \cdot \bigl(25 P_2(x)\bigr) = (4x + 1 + \sqrt{5})^2 \Bigl((2 A x + B)^2 + \Delta\Bigr) \ge 0.
+  \]
+  Conversely, because $1^2, 2^2, 3^2, 4^2 \equiv \pm 1 \pmod 5$, evaluating any normalized cosine
+  polynomial $P(\theta) = a_0 + \sum_{m=1}^4 c_m \cos(2\pi m^2 \theta)$ at $\theta = 2/5$ (where
+  $\cos(4\pi/5) = \frac{-1-\sqrt{5}}{4}$) forces $\sqrt{5}\,a_0 \ge 1$ in $\Z[\sqrt{5}]$.
+  \item \emph{All-Paley-Prime Dual Lower Bound:} For every integer $p \ge 5$ (applied to any
+  Paley prime $p \equiv 1 \pmod 4$), the quadratic-nonresidue Gauss average forces
+  $\sqrt{p}\,a_0 \ge 1$, i.e., $\gvdc(p - 1) \ge 1/\sqrt{p}$.
+  \item \emph{Sharp Plateau Break at $M = 5$:} The Pythagorean 3-clique $S = \{0, 16, 25\}$
+  (differences $3^2, 4^2, 5^2$) yields
+  $P_{\mathrm{Pyth}}(\theta) = \frac{1}{9}|1 + e^{32\pi i\theta} + e^{50\pi i\theta}|^2 \ge 0$
+  with $P_{\mathrm{Pyth}}(0) = 1$ and $a_0 = 1/3$, proving
+  \[
+    \gvdc(5) \le \frac{1}{3} < \frac{1}{\sqrt{5}} = \gvdc(4).
+  \]
+  \item \emph{Minimal Euler-Brick 4-Clique Witness at $M = 697$:} The four-point set
+  \[
+    S = \{0, 153^2, 185^2, 697^2\} = \{0, 23409, 34225, 485809\}
+  \]
+  has all six pairwise differences exact squares
+  ($153^2$, $185^2$, $697^2$, $104^2$, $680^2$, $672^2$),
+  certifying $\gvdc(697) \le 1/4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact and certified bounds for the finite van der Corput square constant $\gvdc(M)$.}
+\label{tab:vdc}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}c l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+$M$ & \textbf{Bound / Exact Value} & \textbf{Decimal} & \textbf{Witness / Proof Mechanism} \\
+\midrule
+$1$ & $\gvdc(1) = 1/2$ (exact) & $0.500000$ & $\frac{1+\cos 2\pi\theta}{2}$ \& dual $\theta = 1/2$ \\
+$2,3,4$ & $\gvdc(M) = 1/\sqrt{5}$ (exact plateau) & $0.447214$ & Global $\Z[\sqrt{5}]$ SOS of $P_2(x)$ \& single-point dual $\theta = 2/5$ \\
+$5$ & $\gvdc(5) \le 1/3 < 1/\sqrt{5}$ (sharp break) & $\le 0.333333$ & Pythagorean 3-clique $\{0, 16, 25\}$ ($3^2,4^2,5^2$) \\
+$697$ & $\gvdc(697) \le 1/4$ & $\le 0.250000$ & Euler-brick 4-clique $\{0, 153^2, 185^2, 697^2\}$ \\
+$p-1$ & $\gvdc(p-1) \ge 1/\sqrt{p}$ ($p \equiv 1\bmod 4$) & $p^{-1/2}$ & Paley QNR Gauss average in $\Z[\sqrt{p}]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Pillar 5: Universal Collatz--Wielandt Engine and Prime-Orbit Direction-Sparsity}
+
+To unify the transfer-matrix spectral bounds underlying Erd\H{o}s~\#142's Triple Crown
+(\code{4a}, \code{4b}, \code{4c}) with bounded-difference $D$-flow constructions,
+\code{DflowAndSpectralDualityCrowns.lean} establishes three unconditional pillars.
+
+\begin{theorem}[Collatz--Wielandt, Prime-Orbit Transfer, and Alteration Gate; Targets~13--15]
+\label{thm:dflow}
+\mbox{}
+\begin{enumerate}[label=(\alph*),leftmargin=1.6em]
+  \item \emph{Universal Rational Collatz--Wielandt Sandwich:} Let $M \in \N^{m \times m}$ and
+  $v \in \N^m$. If $p_{\mathrm{lo}} v_i \le q_{\mathrm{lo}} (Mv)_i$ and
+  $q_{\mathrm{hi}} (Mv)_i \le p_{\mathrm{hi}} v_i$ for every $i \in \{0,\dots,m-1\}$, then for
+  every $n \ge 0$,
+  \[
+    p_{\mathrm{lo}}^n \sum_i v_i \le q_{\mathrm{lo}}^n \sum_i (M^n v)_i
+    \qquad\text{and}\qquad
+    q_{\mathrm{hi}}^n \sum_i (M^n v)_i \le p_{\mathrm{hi}}^n \sum_i v_i.
+  \]
+  \item \emph{All-Prime Orbit Direction-Sparsity Transfer:} For every prime $p$, every bad-difference
+  subset $E \subseteq (\Z/p\Z)^\times$, and every step cap $D < p$, if $D\cdot|E| < p - 1$, then
+  there exists a nonzero dilation $c \in (\Z/p\Z)^\times$ such that $(c\cdot e) \bmod p \notin \{1,\dots,D\}$
+  for every $e \in E$.
+  \item \emph{Constructive Alteration Retention Gate and Scale Monotonicity:} Deleting a finite list
+  $W$ of representatives from any subset $A \subseteq \mathrm{Fin}\,N$ removes every element of $W$
+  while retaining $|A'| \ge |A| - |W|$; and for all periods $L_1 \le L_2$ and buffers $D$,
+  $(L_2 + D) L_1 \le (L_1 + D) L_2$.
+\end{enumerate}
+\end{theorem}
+
+\section{Independent Verification, Kernel Audit, and Falsifiability}
+\enlargethispage{2.5\baselineskip}
+
+All claims in this paper are independently verified at four distinct layers:
+\begin{enumerate}[label=\arabic*.,leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Lean~4.36.0 Build (\texttt{autoImplicit=false}, \texttt{warningAsError=true}):}
+  All ten Lean files compile with zero errors, zero warnings, zero \texttt{sorry}, zero
+  \texttt{admit}, zero \texttt{native\_decide}, and zero \texttt{maxHeartbeats} overrides.
+  \item \textbf{Kernel Axiom Audit (\texttt{VerifyAxioms.lean}):} Every one of the 15 Palomar
+  targets and 12 auxiliary pillar theorems prints axioms strictly within
+  \{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}.
+  \item \textbf{Independent Kernel Re-Verification:} Running
+  \texttt{lake env leanchecker --fresh} independently on both \texttt{Wave9Frontier} and
+  \texttt{Solution} exits with code~$0$.
+  \item \textbf{AST-Audited Zero-Float Oracle and Negative Tamper Tests:} The independent script
+  \texttt{scripts/verify\_wave9.py --tamper-test} self-audits its own AST to confirm zero
+  floating-point literals, zero \texttt{float()} calls, and zero \texttt{ast.Div} nodes,
+  independently validates all five pillars, and rejects five intentionally mutated claims across
+  all five pillars. In addition, a live negative Lean~4 kernel tamper test confirms immediate
+  rejection of injected false goals and \texttt{sorry} artifacts.
+\end{enumerate}
+
+\vspace{-4pt}
+{\footnotesize
+\begin{thebibliography}{99}
+
+\bibitem{Arisan2026}
+A.~Arisan,
+\emph{On low-characteristic $U^5(\F_2^n)$ inverse obstructions and non-classical phase structures},
+Hexagon Preprint \texttt{hexagon:2612.03159v2} (December 2026).
+
+\bibitem{BloomSisask2023}
+T.~F.~Bloom and O.~Sisask,
+\emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions},
+arXiv:2309.02353 (2023).
+
+\bibitem{ChenYe2026}
+W.~Chen and K.~Ye,
+\emph{Linear relation between partition rank and analytic rank for order-4 tensors},
+arXiv:2611.30721 (November 2026).
+
+\bibitem{FanLott2026}
+H.~Fan and A.~Lott,
+\emph{Optimal van der Corput property for squares and power-saving barriers},
+arXiv:2610.07765 (October 2026).
+
+\bibitem{GreenPeluse2026}
+B.~Green and S.~Peluse,
+\emph{Polynomial bounds for the $U^4(\F_p^n)$ inverse theorem},
+arXiv:2612.13906 (December 2026).
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka,
+\emph{Strong bounds for $3$-progressions},
+Proc.\ 64th IEEE Symp.\ Foundations of Computer Science (FOCS 2023), arXiv:2302.05537.
+
+\bibitem{LengMilicevic2026}
+J.~Leng and L.~Mili\'{c}evi\'{c},
+\emph{Linear codimension in bilinear Bogolyubov--Ruzsa via tightly controlled higher energy},
+arXiv:2612.23514 (December 2026).
+
+\bibitem{LengSahSawhney2024}
+J.~Leng, A.~Sah, and M.~Sawhney,
+\emph{Improved bounds for Szemer\'{e}di's theorem},
+arXiv:2402.17995 (2024).
+
+\bibitem{TaoZiegler2012}
+T.~Tao and T.~Ziegler,
+\emph{The inverse conjecture for the Gowers norm over finite fields in low characteristic},
+Ann.\ Comb.\ \textbf{16} (2012), 121--188.
+
+\end{thebibliography}
+}
+
+\end{document}

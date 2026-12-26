@@ -1,0 +1,19 @@
+=== Wave-9 Negative Tamper Verification Log ===
+
+[1] Live Lean 4.36.0 Kernel Negative Probe (	heorem bad_false_claim : (1 : Nat) = 2 := by decide):
+Exit code: 1 (REJECTED AS EXPECTED)
+Diagnostic: Tactic decide proved that the proposition 1 = 2 is false.
+
+[2] Independent AST-Audited Zero-Float Oracle (python3 scripts/verify_wave9.py --tamper-test):
+[PASS] AST zero-float & zero-ast.Div self-audit passed.
+[PASS] Pillar 1 (Chen-Ye Order-4 Linear Rank & Tensor Duality) verified.
+[PASS] Pillar 2 (Green-Peluse U^4 & Unconditional Low-Char U^4/U^5(F_2^n)) verified.
+[PASS] Pillar 3 (Leng-Milicevic Higher Energy & Odd-Group 3-AP) verified.
+[PASS] Pillar 4 (Fan-Lott Van der Corput Squares, Paley SRG & Plateau) verified.
+[PASS] Pillar 5 (Collatz-Wielandt Perron Engine & Prime-Orbit Transfer) verified.
+[PASS] Tamper rejected as expected: Pillar 1 diagonal bias tamper
+[PASS] Tamper rejected as expected: Pillar 2 F_2^4 cubic ceiling tamper
+[PASS] Tamper rejected as expected: Pillar 3 3-AP moment bound tamper
+[PASS] Tamper rejected as expected: Pillar 4 QS5 SOS identity tamper
+[PASS] Tamper rejected as expected: Pillar 5 Collatz-Wielandt lower bound tamper
+[ALL PASS] 5/5 pillars + 5/5 negative tamper tests passed with 0 floats and 0 ast.Div.

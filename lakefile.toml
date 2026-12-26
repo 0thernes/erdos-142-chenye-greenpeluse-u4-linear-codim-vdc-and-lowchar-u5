@@ -1,0 +1,19 @@
+name = "erdos-142-chenye-greenpeluse-u4-linear-codim-vdc-and-lowchar-u5"
+version = "1.0.0"
+defaultTargets = ["Wave9Frontier", "Challenge", "Solution"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "Wave9Frontier"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "VerifyAxioms"
